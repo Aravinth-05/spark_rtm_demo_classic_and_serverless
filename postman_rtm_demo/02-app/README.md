@@ -21,7 +21,7 @@ app UI ──► /api/start {total_events, eps, sessions, duplicate_factor}
 - **Producer card**: produced (unique), produce rate, dupes filtered, errors
 - **Two leg panels**, side by side, same tiles each:
   In Lakebase · Lag · Freshness · Ingest rate · hop tile · e2e p50 / p90 / p95
-  - Classic hop tile: **Sink flush p50/p99** (native sink, stream-reported);
+  - Classic hop tile: **Sink flush p50/p95** (native sink, stream-reported);
     the p50 tile also shows "processing ≈" (e2e minus flush)
   - Serverless hop tiles: **RTM p50/p95** (pure pipeline time, 01-append →
     05-append) and **Writer hop p50** with its live breakdown

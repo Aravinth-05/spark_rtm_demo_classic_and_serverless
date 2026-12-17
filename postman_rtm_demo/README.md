@@ -26,20 +26,22 @@ and the writer hop split into fetch + dwell + write).
 
 ## Measured results (this repo, 300–500 events/s, 20% duplicates)
 
+The RTM processing numbers — the engine's own time to read, deduplicate and
+emit a record, transport excluded:
+
 | | Classic RTM | Serverless RTM |
 |---|---|---|
-| e2e latency p50 | **~160-200 ms** | **~390-440 ms** |
-| e2e latency p95 | ~250-290 ms | ~530-690 ms |
-| Engine-only latency | processing ≈ ~160 ms | RTM pipeline ≈ **90-145 ms** |
+| **RTM processing p50** | **~160 ms** | **~90-145 ms** |
 | Duplicates leaked | 0 | 0 |
 | First-row after idle (slow start) | ~1.9-2.1 s | ~3.9-4.5 s |
 
-Both legs' *engines* sit in the same ~100-200 ms band. The visible gap is
-plumbing, not the engine: the serverless path has one extra hop and, in this
-demo, brokers run in us-west-2 while compute runs in us-east-1 (the serverless
-leg crosses regions 4×, classic 2×). In a same-region setup the transport
-terms shrink to near zero. See `SLOW_START.md` for the startup/ramp analysis
-(including the Flink comparison) and `COST_ANALYSIS.md` for the cost model.
+Both engines sit in the same ~100-200 ms band — classic and serverless RTM
+process records at essentially the same speed. (Classic: measured as e2e into
+Lakebase minus the sink's own flush time; serverless: source-broker-append to
+clean-broker-append.) The full event-to-Lakebase path adds the Kafka hops and,
+for serverless, a small writer hop — those live numbers are on the app's
+panels, and `SLOW_START.md` covers the startup/ramp analysis including the
+Flink comparison.
 
 ## What's in here
 

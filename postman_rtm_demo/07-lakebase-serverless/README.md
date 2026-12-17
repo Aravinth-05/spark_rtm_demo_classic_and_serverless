@@ -8,7 +8,7 @@ Tables and role in the shared Lakebase project `postman-rtm-demo`
 | Object | Purpose |
 |---|---|
 | `public.events_dedup_serverless` | Serverless leg landing table (PK `event_id`, `ingested_at DEFAULT now()`, indexes on `run_id`, `(run_id, ingested_at DESC)`, `event_time DESC`) |
-| `public.writer_metrics` | Per-batch writer hop metrics (rows, receive→commit p50/p99, Kafka end-lag) |
+| `public.writer_metrics` | Per-batch writer hop metrics (rows, receive→commit p50/p95, fetch/dwell/write split, RTM time, Kafka end-lag) |
 | `postman_writer` role | Legacy (v1 EC2 writer). The current 06 writer app authenticates as its own service principal via SDK-minted credentials — this role is unused and can be dropped |
 
 ## One-time setup done here (2026-12-17)

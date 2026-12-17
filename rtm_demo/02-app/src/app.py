@@ -454,7 +454,10 @@ canvas{width:100%;height:220px;display:block}
       <div class="tile t-dark"><div class="k">Lag</div><div class="v" id="cLag">—</div><div class="sub">rows behind</div></div>
       <div class="tile t-green"><div class="k">Freshness</div><div class="v" id="cAge">—</div><div class="sub">newest event</div></div>
       <div class="tile t-plain"><div class="k">Ingest rate</div><div class="v" id="cRate">—</div><div class="sub">rows/s</div></div>
-      <div class="tile t-dark"><div class="k">Sink flush p50 / p99</div><div class="v" id="cRtm">—</div><div class="sub">Lakebase write, stream-reported</div></div>
+      <div class="tile t-blue"><div class="k">Writer hop p50</div><div class="v" id="cRtm">—</div><div class="sub">sink flush, stream-reported</div></div>
+      <div class="tile t-blue"><div class="k">RTM p50</div><div class="v" id="cRtmP50">—</div><div class="sub">pipeline only</div></div>
+      <div class="tile t-blue"><div class="k">RTM p90</div><div class="v" id="cRtmP90">—</div><div class="sub">pipeline only</div></div>
+      <div class="tile t-blue"><div class="k">RTM p95</div><div class="v" id="cRtmP95">—</div><div class="sub">pipeline only</div></div>
       <div class="tile t-dark"><div class="k">e2e p50</div><div class="v" id="cP50">—</div><div class="sub" id="cP50Sub">event &rarr; Lakebase</div></div>
       <div class="tile t-dark"><div class="k">e2e p90</div><div class="v" id="cP90">—</div><div class="sub">event &rarr; Lakebase</div></div>
       <div class="tile t-dark"><div class="k">e2e p95</div><div class="v" id="cP95">—</div><div class="sub">event &rarr; Lakebase</div></div>
@@ -468,7 +471,9 @@ canvas{width:100%;height:220px;display:block}
       <div class="tile t-green"><div class="k">Freshness</div><div class="v" id="sAge">—</div><div class="sub">newest event</div></div>
       <div class="tile t-plain"><div class="k">Ingest rate</div><div class="v" id="sRate">—</div><div class="sub">rows/s</div></div>
       <div class="tile t-blue"><div class="k">Writer hop p50</div><div class="v" id="sWriter">—</div><div class="sub" id="sWriterSub">broker &rarr; DB commit</div></div>
-      <div class="tile t-blue"><div class="k">RTM p50 / p95</div><div class="v" id="sRtm">—</div><div class="sub">pipeline only: 01-append &rarr; 05-append</div></div>
+      <div class="tile t-blue"><div class="k">RTM p50</div><div class="v" id="sRtmP50">—</div><div class="sub">pipeline only</div></div>
+      <div class="tile t-blue"><div class="k">RTM p90</div><div class="v" id="sRtmP90">—</div><div class="sub">pipeline only</div></div>
+      <div class="tile t-blue"><div class="k">RTM p95</div><div class="v" id="sRtmP95">—</div><div class="sub">pipeline only</div></div>
       <div class="tile t-dark"><div class="k">e2e p50</div><div class="v" id="sP50">—</div><div class="sub">event &rarr; Lakebase</div></div>
       <div class="tile t-dark"><div class="k">e2e p90</div><div class="v" id="sP90">—</div><div class="sub">event &rarr; Lakebase</div></div>
       <div class="tile t-dark"><div class="k">e2e p95</div><div class="v" id="sP95">—</div><div class="sub">event &rarr; Lakebase</div></div>
@@ -592,7 +597,9 @@ async function poll(){
   const C = s.classic||{}, S = s.serverless||{};
   cLand.textContent = fmt(C.landed); cLag.textContent = fmt(C.lag); cAge.textContent = sec(C.age_s);
   cRate.textContent = (C.rate||0).toFixed(0);
-  cRtm.textContent = (C.flush_p50_ms==null)?'—':ms(C.flush_p50_ms)+' / '+ms(C.flush_p99_ms);
+  cRtm.textContent = (C.flush_p50_ms==null)?'—':ms(C.flush_p50_ms);
+  // simple pipeline emits no RTM metrics; tiles kept for symmetry
+  cRtmP50.textContent = '—'; cRtmP90.textContent = '—'; cRtmP95.textContent = '—';
   cP50.textContent = (C.p50_s==null)?'—':ms(C.p50_s*1000);
   cP50Sub.textContent = (C.p50_s==null)?'event → Lakebase':
     'processing ≈ '+Math.max(0, C.p50_s*1000 - (C.flush_p50_ms||0)).toFixed(0)+' ms';
@@ -607,7 +614,9 @@ async function poll(){
   sP50.textContent = (S.p50_s==null)?'—':ms(S.p50_s*1000);
   sP90.textContent = (S.p90_s==null)?'—':ms(S.p90_s*1000);
   sP95.textContent = (S.p95_s==null)?'—':ms(S.p95_s*1000);
-  sRtm.textContent = (S.rtm_p50_ms==null)?'—':ms(S.rtm_p50_ms)+' / '+ms(S.rtm_p95_ms);
+  sRtmP50.textContent = (S.rtm_p50_ms==null)?'—':ms(S.rtm_p50_ms);
+  sRtmP90.textContent = (S.rtm_p90_ms==null)?'—':ms(S.rtm_p90_ms);
+  sRtmP95.textContent = (S.rtm_p95_ms==null)?'—':ms(S.rtm_p95_ms);
   if(s.state==='done'){
     doneBanner.style.display='block';
     doneBanner.innerHTML = 'Run complete: <b>'+fmt(s.unique)+'</b> unique events produced in <b>'+
